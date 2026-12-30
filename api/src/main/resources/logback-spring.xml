@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- springProperty 不支持自动扫描
+     https://docs.spring.io/spring-boot/docs/2.7.18/reference/html/features.html#features.logging.logback-extensions -->
+<configuration scan="false" scanPeriod="3600 seconds" debug="false">
+
+    <contextName>Logback</contextName>
+
+    <!-- springProperty：org.springframework.boot.logging.logback.SpringPropertyAction -->
+    <!-- 项目名 -->
+    <springProperty name="log.name" source="spring.application.name" scope="context" defaultValue="base-api"/>
+    <!-- 日志存放路径 -->
+    <springProperty name="log.path" source="application.log.path" scope="context" defaultValue="${catalina.base:-.}/logs"/>
+    <!-- 日志级别 -->
+    <springProperty name="log.level" source="application.log.level" scope="context" defaultValue="DEBUG"/>
+    <!-- 发布环境（仅local本地调试环境输出控制台日志） -->
+    <springProperty name="log.env" source="application.deploy.env" scope="context" defaultValue="master"/>
+
+    <!-- 备用详细格式 -->
+    <property name="log.pattern.detail" value="[%-5p]%d{yyyy-MM-dd HH:mm:ss} %c{1} [%F:%L] - %m%n"/>
+
+    <!-- Spring Boot 默认日志配置 -->
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+
+    <property name="LOG_NAME" value="${app.name:-${log.name}}"/>
+    <property name="LOG_PATH" value="${LOG_PATH:-${log.path}}"/>
+    <property name="LOG_FILE" value="${LOG_FILE:-${LOG_PATH}/${LOG_NAME}.log}"/>
+
+    <!-- 基础日志滚动策略 -->
+    <property name="LOGBACK_ROLLINGPOLICY_FILE_NAME_PATTERN"
+              value="${LOGBACK_ROLLINGPOLICY_FILE_NAME_PATTERN:-${LOG_PATH}/${LOG_NAME}-%d{yyyy-MM-dd}.%i.log}"/>
+    <property name="LOGBACK_ROLLINGPOLICY_MAX_HISTORY" value="${LOGBACK_ROLLINGPOLICY_MAX_HISTORY:-30}"/>
+    <property name="LOGBACK_ROLLINGPOLICY_MAX_FILE_SIZE" value="${LOGBACK_ROLLINGPOLICY_MAX_FILE_SIZE:-100MB}"/>
+    <property name="LOGBACK_ROLLINGPOLICY_TOTAL_SIZE_CAP" value="${LOGBACK_ROLLINGPOLICY_TOTAL_SIZE_CAP:-2GB}"/>
+
+    <include resource="org/springframework/boot/logging/logback/file-appender.xml"/>
+
+    <!-- 错误日志 -->
+    <appender name="FILE_ERROR" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/${LOG_NAME}-error.log</file>
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>ERROR</level>
+        </filter>
+        <!--<filter class="ch.qos.logback.classic.filter.LevelFilter">
+            <level>ERROR</level>
+            <onMatch>ACCEPT</onMatch>
+            <onMismatch>DENY</onMismatch>
+        </filter>-->
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- 按月归档并压缩 -->
+            <fileNamePattern>${LOG_PATH}/${LOG_NAME}-error-%d{yyyy-MM}.log.gz</fileNamePattern>
+            <maxHistory>12</maxHistory>
+            <totalSizeCap>5GB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${FILE_LOG_PATTERN}</pattern>
+            <charset>${FILE_LOG_CHARSET}</charset>
+        </encoder>
+    </appender>
+
+    <!-- SQL输出 -->
+    <appender name="CONSOLE_SQL" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%m%n</pattern>
+            <charset>${CONSOLE_LOG_CHARSET}</charset>
+        </encoder>
+    </appender>
+
+    <!-- 慢SQL输出 -->
+    <appender name="CONSOLE_SLOW_SQL" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>[%d{yyyy-MM-dd HH:mm:ss}] %m%n</pattern>
+            <charset>${CONSOLE_LOG_CHARSET}</charset>
+        </encoder>
+    </appender>
+
+    <!-- Druid SQL 日志：com.alibaba.druid.filter.logging.LogFilter -->
+    <logger name="druid.sql.Statement" level="ERROR"/>
+
+    <!--<logger name="druid.sql.Statement" level="DEBUG">
+        <appender-ref ref="CONSOLE_SQL"/>
+    </logger>-->
+
+    <!-- 备用 JDBC 日志 -->
+    <!--<logger name="java.sql.PreparedStatement" level="DEBUG"/>-->
+
+    <logger name="com.alibaba.druid.filter.stat.StatFilter" level="ERROR" additivity="false">
+        <appender-ref ref="CONSOLE_SLOW_SQL"/>
+        <appender-ref ref="FILE"/>
+    </logger>
+
+    <!-- 业务日志级别 -->
+    <logger name="com.tynet" level="${log.level}"/>
+
+    <!-- 第三方模块日志级别控制 -->
+    <logger name="com.github.pagehelper" level="${log.level}"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+        <appender-ref ref="FILE_ERROR"/>
+    </root>
+
+</configuration>

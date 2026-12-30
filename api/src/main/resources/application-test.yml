@@ -1,0 +1,28 @@
+
+
+################################### 开发测试 ###################################
+
+server:
+  servlet:
+    encoding:
+      charset: UTF-8
+      # 强制指定字符编码
+      force-response: true
+
+spring:
+  jackson:
+    serialization:
+      # 格式化（美化）输出
+      indent-output: true
+  datasource:
+    url: jdbc:mysql://localhost:33306/bootplus?characterEncoding=utf8&connectionTimeZone=GMT%2B8&allowMultiQueries=true
+  mvc:
+    throw-exception-if-no-handler-found: true
+
+application:
+  mvc:
+    cors:
+      - path-pattern: /test/**
+        allowed-methods:
+          - GET
+      - path-pattern: /**

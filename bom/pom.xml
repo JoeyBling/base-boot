@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.tynet.saas</groupId>
+    <artifactId>base-bom</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>bom</name>
+    <description>Base (Bill of Materials) | 基础依赖版本管理</description>
+
+    <properties>
+        <!--
+        All dependencies listed in this pom will have version same as the version of this pom.
+        -->
+        <base.version>${project.version}</base.version>
+        <!-- SpringBoot版本 -->
+        <spring-boot.version>2.7.18</spring-boot.version>
+        <!-- main version setting -->
+        <javassist.version>3.33.0-GA</javassist.version>
+        <hutool.version>5.8.48</hutool.version>
+        <guava.version>33.8.0-jre</guava.version>
+        <ognl.version>3.4.19</ognl.version>
+        <bouncycastle.version>1.87</bouncycastle.version>
+        <!-- 基础配置 -->
+        <java.version>1.8</java.version>
+        <maven.compiler.source>${java.version}</maven.compiler.source>
+        <maven.compiler.target>${java.version}</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.build.locales>zh_CN</project.build.locales>
+    </properties>
+
+    <!-- 依赖管理 -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- 基础模块 -->
+            <dependency>
+                <groupId>${project.groupId}</groupId>
+                <artifactId>base-common</artifactId>
+                <version>${base.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>${project.groupId}</groupId>
+                <artifactId>base-sdk</artifactId>
+                <version>${base.version}</version>
+            </dependency>
+            <!-- 代码检查 -->
+            <dependency>
+                <groupId>org.jetbrains</groupId>
+                <artifactId>annotations</artifactId>
+                <version>26.1.0</version>
+                <scope>provided</scope>
+            </dependency>
+            <!-- Java字节码工具包（发行说明：https://github.com/jboss-javassist/javassist/blob/master/Changes.md） -->
+            <dependency>
+                <groupId>org.javassist</groupId>
+                <artifactId>javassist</artifactId>
+                <version>${javassist.version}</version>
+            </dependency>
+            <!-- 国产工具包 -->
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-bom</artifactId>
+                <version>${hutool.version}</version>
+                <type>pom</type>
+                <!-- supported since version `5.7.15` - https://github.com/dromara/hutool/issues/1561 -->
+                <scope>import</scope>
+            </dependency>
+            <!-- 不建议使用（此方式会引入所有模块） -->
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-all</artifactId>
+                <version>${hutool.version}</version>
+            </dependency>
+            <!-- Google java lib -->
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava-bom</artifactId>
+                <version>${guava.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Java缺陷检测工具（JSR-305）
+                FindBugs（废弃的项目）的继任者：https://github.com/spotbugs/spotbugs
+                JDK规范提案：https://jcp.org/en/jsr
+             -->
+            <dependency>
+                <groupId>com.github.spotbugs</groupId>
+                <artifactId>spotbugs-annotations</artifactId>
+                <version>4.8.6</version>
+                <!-- @since 11 -->
+                <!--<version>4.9.4</version>-->
+            </dependency>
+            <!-- OGNL语言工具包（旧版发行说明：https://github.com/orphan-oss/ognl/blob/main/docs/VersionNotes.md） -->
+            <dependency>
+                <groupId>ognl</groupId>
+                <artifactId>ognl</artifactId>
+                <version>${ognl.version}</version>
+                <!-- @since 17 -->
+                <!--<version>3.5.0</version>-->
+            </dependency>
+            <dependency>
+                <groupId>com.caucho</groupId>
+                <artifactId>hessian</artifactId>
+                <!-- 解决`BigDecimal`反序列化异常，默认`4.0.37`版本已经修复，但Mvn中央仓库没有收录此包
+                    官网链接：http://hessian.caucho.com/download/hessian-4.0.37.jar
+                    hessian-x.jar!\META-INF\hessian\serializers
+                    hessian-x.jar!\META-INF\hessian\deserializers
+                    Bug链接：http://bugs.caucho.com/view.php?id=3920 -->
+                <version>4.0.66</version>
+            </dependency>
+            <!-- FastJson -->
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>fastjson</artifactId>
+                <!--<version>1.2.83_noneautotype</version>-->
+                <version>1.2.84</version>
+            </dependency>
+            <!-- https://github.com/alibaba/fastjson2（支持JDK14 Records） -->
+            <dependency>
+                <groupId>com.alibaba.fastjson2</groupId>
+                <artifactId>fastjson2</artifactId>
+                <version>2.0.67</version>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba.fastjson2</groupId>
+                <artifactId>fastjson2-extension</artifactId>
+                <version>2.0.67</version>
+            </dependency>
+            <!-- Spring扩展模块：https://github.com/alibaba/fastjson2/blob/main/docs/Spring/spring_support_cn.md -->
+            <dependency>
+                <groupId>com.alibaba.fastjson2</groupId>
+                <artifactId>fastjson2-extension-spring5</artifactId>
+                <version>2.0.67</version>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba.fastjson2</groupId>
+                <artifactId>fastjson2-extension-spring6</artifactId>
+                <version>2.0.67</version>
+            </dependency>
+
+            <!-- 加密工具类
+                1. GitHub镜像：https://github.com/bcgit/bc-java
+                2. 发行说明（旧）：https://www.bouncycastle.org/releasenotes.html
+                3. 发行说明：https://www.bouncycastle.org/download/bouncy-castle-java/#release-notes
+                4. 不同模块区别：https://stackoverflow.com/a/73013571/8470159
+             -->
+
+            <!-- 不建议使用（由于Java 15导致版本表达不明确，现在应该使用工件`jdk15to18`） -->
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcprov-jdk15on</artifactId>
+                <version>1.70</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bc-jdk15to18-bom</artifactId>
+                <version>${bouncycastle.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <!-- JDK 1.8+ -->
+                <artifactId>bc-jdk18on-bom</artifactId>
+                <version>${bouncycastle.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <!-- 构建管理 -->
+    <build>
+        <defaultGoal>install</defaultGoal>
+    </build>
+
+    <licenses>
+        <license>
+            <name>The MIT License (MIT)</name>
+            <url>https://opensource.org/license/mit</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <id>JoeyBling</id>
+            <name>周思伟</name>
+            <email>2434387555@qq.com</email>
+            <url>https://github.com/JoeyBling</url>
+            <!--<organization>周思伟</organization>-->
+            <roles>
+                <role>Founder</role>
+                <role>Developer</role>
+            </roles>
+            <timezone>+8</timezone>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:git@github.com:JoeyBling/base-boot.git</connection>
+        <developerConnection>scm:git:https://github.com/JoeyBling/base-boot.git</developerConnection>
+        <url>https://github.com/JoeyBling/base-boot</url>
+    </scm>
+
+    <distributionManagement>
+        <repository>
+            <id>releases</id>
+            <url>https://nexus3.diandianys.com/nexus/repository/maven-releases/</url>
+        </repository>
+        <snapshotRepository>
+            <id>snapshots</id>
+            <url>https://nexus3.diandianys.com/nexus/repository/maven-snapshots/</url>
+        </snapshotRepository>
+    </distributionManagement>
+
+    <!-- Apache Maven for use with GitHub Packages -->
+    <!--<distributionManagement>
+        <repository>
+            <id>github</id>
+            <name>GitHub OWNER Apache Maven Packages</name>
+            <url>https://maven.pkg.github.com/JoeyBling/base-boot</url>
+        </repository>
+    </distributionManagement>-->
+
+</project>

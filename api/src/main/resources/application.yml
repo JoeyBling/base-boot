@@ -1,0 +1,206 @@
+# https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-Config-Data-Migration-Guide
+debug: false
+
+logging:
+  pattern:
+    console: '%d{yyyy-MM-dd HH:mm:ss.SSS} %-5p [%thread] %logger{36} : %m%n'
+    file: '%d{yyyy-MM-dd HH:mm:ss.SSS} %-5p [%thread] %logger{10} [%file:%line] %m%n'
+
+server:
+  # 第三位单数是正式环境，双数为测试环境
+  port: 8767
+  tomcat:
+    uri-encoding: UTF-8
+    accesslog:
+      enabled: true
+      prefix: ${application.name}-access
+      encoding: UTF-8
+  error:
+    include-exception: true
+    include-message: always
+    include-binding-errors: always
+
+spring:
+  #  profiles:
+  #    active: dev
+  #  config:
+  #    import: optional:classpath:/application-dev.yml
+  application:
+    name: ${application.name:test}
+  aop:
+    auto: true
+    proxy-target-class: true
+  task:
+    execution:
+      thread-name-prefix: ${application.name:zhousiwei}-task-
+      pool:
+        core-size: 5
+        max-size: 20
+        queue-capacity: 500
+        keep-alive: PT60S
+    scheduling:
+      pool:
+        size: 5
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      # 取消timestamps形式
+      write-dates-as-timestamps: false
+      write-enums-using-to-string: true
+    deserialization: { fail-on-unknown-properties: false }
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    # driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/bootplus?characterEncoding=utf8&connectionTimeZone=GMT%2B8&allowMultiQueries=true
+    username: root
+    password: root
+    druid:
+      initial-size: 2
+      max-active: 20
+      min-idle: 3
+      max-wait: 60000
+      validation-query: SELECT 1 FROM DUAL
+      test-on-borrow: false
+      test-on-return: false
+      test-while-idle: true
+      pool-prepared-statements: true
+      max-pool-prepared-statement-per-connection-size: 20
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      # 合并执行的相同sql、慢SQL记录
+      connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000;password=${spring.datasource.password}
+      # 合并多个DruidDataSource的监控数据
+      use-global-data-source-stat: true
+      # 配置多个英文逗号分隔
+      # filters: stat,wall,slf4j
+      filter:
+        stat:
+          enabled: true
+        wall:
+          enabled: true
+          config:
+            # 批量操作
+            multi-statement-allow: true
+        slf4j:
+          enabled: true
+      web-stat-filter:
+        enabled: false
+        url-pattern: /*
+        exclusions: '*.js,*.gif,*.jpg,*.bmp,*.png,*.css,*.ico,/druid/*'
+      # druid监控配置
+      stat-view-servlet:
+        enabled: true
+        url-pattern: /druid/*
+        login-username: admin
+        login-password: www.hztywl.cn
+        reset-enable: true
+        allow: 192.168.0.1/16
+        remote-address: X-Forwarded-For # TODO 暂未适配实现
+
+  quartz:
+    # 覆盖已存在的任务
+    overwrite-existing-jobs: true
+  cache:
+    # type: none
+    redis:
+      # 防止缓存穿透
+      cache-null-values: true
+      key-prefix: '${application.cache-config.cache-prefix}:'
+      time-to-live: ${application.cache-config.default-expire}
+      enable-statistics: true
+  redis:
+    host: 127.0.0.1
+    port: 6379
+    password: tywl123
+    database: 0
+    lettuce:
+      pool:
+        max-active: 50 # 最大连接数
+        max-wait: PT5S
+        max-idle: 50 # 连接池中最大空闲连接
+        min-idle: 5 # 连接池中最小空闲连接
+        time-between-eviction-runs: 1 # eviction线程调度时间间隔
+
+# MyBatis
+mybatis:
+  mapper-locations:
+    - classpath*:/mapper/**/*.xml
+  type-aliases-package: com.tynet.module.**.model,com.tynet.module.**.domain
+  type-aliases-super-type: com.tynet.frame.prj.model.Entity
+  configuration:
+    map-underscore-to-camel-case: true
+    # log-prefix: bootplus.dao.
+
+# MyBatis-Plus
+mybatis-plus:
+  type-aliases-package: ${mybatis.type-aliases-package:}
+  type-aliases-super-type: ${mybatis.type-aliases-super-type:}
+  configuration:
+    map-underscore-to-camel-case: true
+    # 一级缓存
+    # local-cache-scope: statement
+    # log-prefix: bootplus.dao.
+  global-config:
+    db-config:
+      table-underline: true
+
+management:
+  endpoint:
+    health:
+      show-details: always
+    arthas:
+      enabled: true
+  info:
+    java:
+      # https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-2.6-Release-Notes
+      enabled: true
+    os:
+      # https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-2.7-Release-Notes
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        # {@link org.springframework.boot.actuate.endpoint.annotation.Endpoint}
+        include:
+          - health
+          - info
+          - env
+          - beans
+          - metrics
+          - caches
+          - loggers
+          - arthas
+
+arthas:
+  agent-id: ${application.name:${spring.application.name:random}}
+
+################################### 程序自定义配置 ###################################
+
+application:
+  debug: true
+  # client-id: test
+  client-id: ~ # 波浪号（空值）
+  name: @project.artifactId@
+  version: @project.version@
+  url: @project.url@
+  domain: https://dev-saas.diandianys.com/
+  # storage-path: @project.basedir@
+  cache-config:
+    # {@link java.time.Duration#parse} - {@link org.springframework.boot.convert.DurationStyle}
+    default-expire: PT1H
+    expire-map: { TEST: PT24H, SMARTHOS_TOKEN: PT24H, SMARTHOS_CONFIG: PT24H, SMARTHOS_CAPTCHA: PT10M }
+    cache-prefix: ${application.name}
+  prj:
+    sequence:
+      work-id: 0
+      data-center-id: 0
+
+info:
+  app:
+    name: ${application.name}
+    java:
+      source: @maven.compiler.source@
+      target: @maven.compiler.target@

@@ -1,0 +1,24 @@
+# mybatis-mapper
+mapper:
+  mappers:
+    - tk.mybatis.mapper.common.Mapper
+    # - com.tynet.frame.core.mybatis.mapper.MySQLCURDMapper
+  # not-empty: true
+
+pagehelper-bak:
+  helperDialect: mysql
+  reasonable: true
+  supportMethodsArguments: true
+
+# 新版写法
+pagehelper:
+  # 分页合理化
+  reasonable: true
+  support-methods-arguments: true
+  async-count: true
+
+################################### 开发测试 ###################################
+
+spring:
+  mvc:
+    throw-exception-if-no-handler-found: true

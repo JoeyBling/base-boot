@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset comparisonMethod="maven"
+         xmlns="https://www.mojohaus.org/VERSIONS/RULE/2.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://www.mojohaus.org/VERSIONS/RULE/2.1.0 https://www.mojohaus.org/versions/versions-model/xsd/rule-2.1.0.xsd">
+    <ignoreVersions>
+        <!-- 基础 -->
+        <ignoreVersion type="regex">(.+-SNAPSHOT|.+-M\d+)</ignoreVersion>
+        <ignoreVersion type="regex">.+-(alpha|beta).+</ignoreVersion>
+        <!-- 特殊 -->
+        <ignoreVersion type="regex">.+[aA]lpha-?[0-9]*</ignoreVersion>
+        <ignoreVersion type="regex">.+[bB]eta-?[0-9]*</ignoreVersion>
+    </ignoreVersions>
+    <rules>
+        <rule groupId="*commons-codec" comparisonMethod="maven">
+            <ignoreVersions>
+                <ignoreVersion>20041127.091804</ignoreVersion>
+            </ignoreVersions>
+        </rule>
+        <rule groupId="*commons-net" comparisonMethod="maven">
+            <ignoreVersions>
+                <ignoreVersion>20030805.205232</ignoreVersion>
+                <ignoreVersion>20030623.125255</ignoreVersion>
+                <ignoreVersion>20030211.160026</ignoreVersion>
+            </ignoreVersions>
+        </rule>
+        <rule groupId="*commons-io" comparisonMethod="maven">
+            <ignoreVersions>
+                <ignoreVersion>20030203.000550</ignoreVersion>
+            </ignoreVersions>
+        </rule>
+    </rules>
+</ruleset>

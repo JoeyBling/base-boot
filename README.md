@@ -6,6 +6,8 @@
 
 &emsp;&emsp;基于SpringBoot的基础服务
 
+- [发行说明](./CHANGELOG.md)
+
 ## 线上预览
 
 ## 项目结构
