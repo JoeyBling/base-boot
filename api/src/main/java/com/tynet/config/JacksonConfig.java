@@ -6,8 +6,7 @@ import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import com.tynet.saas.common.util.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
 import org.springframework.boot.autoconfigure.jackson.JacksonProperties;
 import org.springframework.context.annotation.Bean;
@@ -24,22 +23,15 @@ import java.time.format.DateTimeFormatter;
  * @author Created by 思伟 on 2022/1/14
  */
 @Configuration
+@ConditionalOnClass(com.fasterxml.jackson.databind.ObjectMapper.class)
+@lombok.RequiredArgsConstructor
 public class JacksonConfig {
 
     /**
      * 配置属性
      */
-    @Autowired
-    private JacksonProperties jacksonProperties;
-
-    /**
-     * 日期时间格式
-     *
-     * @deprecated 不推荐使用此写法
-     */
     @Deprecated
-    @Value("${spring.jackson.date-format:#{T(com.tynet.saas.common.util.DateUtils).DATE_TIME_PATTERN}}")
-    private String datePattern;
+    private final JacksonProperties jacksonProperties;
 
     /**
      * 自定义模块 - 仅自定义声明
@@ -62,17 +54,17 @@ public class JacksonConfig {
     }
 
     /**
-     * 自定义配置回调接口 - 最低优先级
-     * <p>
-     * {@literal Number.MAX_SAFE_INTEGER} - JavaScript最大的安全整数
-     * </p>
+     * 自定义配置回调接口 <p>最低优先级
      */
     @Order(Ordered.LOWEST_PRECEDENCE)
     @Bean
     public Jackson2ObjectMapperBuilderCustomizer objectMapperBuilderCustomizer() {
         return builder -> {
             builder
-                    // 避免大整数导致前端精度丢失的问题 - 基本类型&包装实例
+                    /**
+                     * 避免大整数导致前端精度丢失的问题 <p>基本类型&包装实例
+                     * <br/>JavaScript最大的安全整数：{@literal Number.MAX_SAFE_INTEGER}
+                     */
                     .serializerByType(Long.TYPE, ToStringSerializer.instance)
                     .serializerByType(Long.class, ToStringSerializer.instance)
                     /**

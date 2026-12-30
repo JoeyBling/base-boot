@@ -10,11 +10,9 @@ server:
   # 第三位单数是正式环境，双数为测试环境
   port: 8767
   tomcat:
-    uri-encoding: UTF-8
     accesslog:
       enabled: true
       prefix: ${application.name}-access
-      encoding: UTF-8
   error:
     include-exception: true
     include-message: always
