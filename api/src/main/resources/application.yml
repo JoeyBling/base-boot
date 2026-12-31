@@ -7,7 +7,6 @@ logging:
     file: '%d{yyyy-MM-dd HH:mm:ss.SSS} %-5p [%thread] %logger{10} [%file:%line] %m%n'
 
 server:
-  # 第三位单数是正式环境，双数为测试环境
   port: 8767
   tomcat:
     accesslog:
